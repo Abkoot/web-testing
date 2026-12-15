@@ -837,3 +837,8 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 :is(button,a,summary,[role=button],[tabindex]):focus-visible,
 #lines input:focus-visible+span{outline:none}
 #inventory .tile:focus-visible{outline:none}
+/* No ring of any colour around buttons, on click, tap or keyboard. */
+#skuAll:focus-visible,#gallery button:focus-visible:not(:hover){box-shadow:none}
+.dl-card:focus-visible{box-shadow:0 22px 40px -18px #1f3f2e59}
+#exitRange:focus-visible{outline:none}
+.specRow:hover,.specRow:focus-visible{box-shadow:none}
