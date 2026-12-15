@@ -5,6 +5,19 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const asset=window.localAsset || (url=>url);
 const photo=(p,w=600)=>asset(K.src(p.image,w));
 const categories=K.cats, products=K.list;
+// Fade a dialog (and its backdrop) out instead of letting it vanish.
+function softClose(d){
+  if(!d.open||d.dataset.closing)return;
+  if(!d.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}
+  d.dataset.closing='1';d.classList.add('closing');
+  const a=d.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) scale(.97)'}],{duration:190,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  a.onfinish=()=>{d.close();a.cancel();delete d.dataset.closing;d.classList.remove('closing')};
+}
+function softDialog(d){
+  d.addEventListener('cancel',e=>{e.preventDefault();softClose(d)});
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();softClose(d)}});
+  d.addEventListener('click',e=>{if(e.target===d)softClose(d)});
+}
 
 const gallery=$('#gallery');
 const food={fries:'fries-closeup',vegetables:'table-vegetables',fruits:'table-fruits',seafood:'table-shrimp',sauces:'table-sauces',pickles:'table-pickles'};
@@ -57,12 +70,13 @@ function reveal(reverse=false){
   const dest=panel.getBoundingClientRect();
   const card=origin?.getBoundingClientRect?.();
   const canExpand=card&&card.width>0&&card.bottom>0&&card.top<innerHeight&&dest.height>0;
-  const duration=canExpand?(reverse?560:475):(reverse?340:245);
-  // Reverse playback mirrors the curve. Ease into the card instead of accelerating at the end.
-  const easing=reverse?'cubic-bezier(.72,0,.68,.9)':'cubic-bezier(.28,.04,.14,1)';
+  const duration=canExpand?(reverse?520:475):(reverse?300:245);
+  // Closing plays the keyframes backwards with its own curve, so it glides
+  // into the card at a steady pace instead of crawling for the last frames.
+  const easing=reverse?'cubic-bezier(.45,0,.2,1)':'cubic-bezier(.28,.04,.14,1)';
   const animations=[];
-  const options={duration,fill:'both',easing,direction:reverse?'reverse':'normal'};
-  const run=(node,first,last)=>animations.push(node.animate([first,last],options));
+  const options={duration,fill:'both',easing};
+  const run=(node,first,last)=>animations.push(node.animate(reverse?[last,first]:[first,last],options));
   const state=motion={animations,reverse};
   if(canExpand){
     const W=dest.width,H=dest.height,B=scene.offsetHeight;
@@ -102,6 +116,9 @@ function reveal(reverse=false){
     run(panel,{transform:'translateY(24px) scale(.98)',opacity:0},{transform:'none',opacity:1});
   }
   run($('.range-shade'),{opacity:0},{opacity:1});
+  // Cross-fade onto the real card for the last stretch so there is no snap
+  // when the dialog is removed.
+  if(reverse&&canExpand)animations.push(panel.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration,fill:'both',easing:'linear'}));
   // Align every layer to the same document clock, even on a slow decode.
   const clock=document.timeline?.currentTime;
   if(clock!=null)animations.forEach(a=>a.startTime=clock);
@@ -204,17 +221,72 @@ $('#clear').onclick=()=>{size.value='';q.value='';limit=8;render()};
 q.oninput=()=>{limit=8;render()};
 size.onchange=()=>{limit=8;render()};
 $('#more').onclick=()=>{const n=limit;limit+=8;render();$$('.tile')[n]?.focus({preventScroll:true})};
-const spec=$('#spec'),sheet=$('#sheet');
-spec.innerHTML=categories.map(c=>'<optgroup label="'+c.en+'">'+products.concat(K.extraSpecs).filter(p=>p.cat===c.id).map(p=>'<option value="'+p.id+'">'+p.en+(K.byId(p.id)&&!K.spec(p)?' (on request)':'')+'</option>').join('')+'</optgroup>').join('');
-spec.onchange=()=>{
-  const p=K.byId(spec.value),file=p?K.spec(p):'assets/docs/specs/'+spec.value+'.pdf';
-  sheet.textContent=file?'Open PDF':'Request sheet';
-  sheet.href=file?asset(file):'#contact';sheet.target=file?'_blank':'_self';
-  sheet.onclick=file?null:()=>request(p,null,true);
-};spec.onchange();
+// Specification sheets: a small categorised window instead of a native select.
+const specPicker=$('#specPicker'),specList=$('#specList'),specTabs=$('#specTabs'),specQuery=$('#specQuery');
+const specItems=categories.map(c=>({c,items:products.concat(K.extraSpecs).filter(p=>p.cat===c.id).map(p=>{
+  const real=K.byId(p.id), file=real?K.spec(real):'assets/docs/specs/'+p.id+'.pdf';
+  return {p:real||p,file,img:real?photo(real.variants[0]):''};
+})}));
+const specTotal=specItems.reduce((n,g)=>n+g.items.filter(i=>i.file).length,0);
+specTabs.innerHTML=categories.map(c=>'<button type="button" data-tab="'+c.id+'">'+c.en+'</button>').join('');
+function listSpecs(){
+  const terms=specQuery.value.trim().split(/\s+/).map(clean).filter(Boolean);
+  let shown=0;
+  specList.innerHTML=specItems.map(({c,items})=>{
+    const hits=items.filter(({p})=>terms.every(t=>clean(p.en+' '+c.en).includes(t)));
+    shown+=hits.length;
+    if(!hits.length)return '';
+    return '<section class="specGroup" data-group="'+c.id+'"><h3>'+c.en+'<small>'+hits.length+'</small></h3>'+hits.map(({p,file,img})=>
+      (file?'<a class="specRow" href="'+asset(file)+'" target="_blank" rel="noopener">':'<button type="button" class="specRow" data-request="'+p.id+'">')+
+      '<span class="specThumb">'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/></svg>')+'</span>'+
+      '<span class="specName"><strong>'+p.en+'</strong><small>'+(file?'PDF specification':'Available on request')+'</small></span>'+
+      '<span class="specAct">'+(file?'Open '+icon('out'):'Request '+icon('east'))+'</span>'+(file?'</a>':'</button>')).join('')+'</section>';
+  }).join('')||'<p class="specNone">No products match. Try another name.</p>';
+  $('#specCount').textContent=terms.length?shown+' result'+(shown===1?'':'s'):specTotal+' sheets ready to open';
+  $$('#specTabs button').forEach(b=>b.disabled=!specList.querySelector('[data-group="'+b.dataset.tab+'"]'));
+  markTab();
+}
+function markTab(){
+  const top=specList.getBoundingClientRect().top+8;
+  let active=null;
+  for(const g of specList.querySelectorAll('.specGroup'))if(g.getBoundingClientRect().top<=top+24)active=g.dataset.group;
+  active=active||specList.querySelector('.specGroup')?.dataset.group;
+  $$('#specTabs button').forEach(b=>{
+    const on=b.dataset.tab===active;
+    if(on&&b.getAttribute('aria-current')!=='true')b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+    b.setAttribute('aria-current',on);
+  });
+}
+let specTick=false;
+specList.addEventListener('scroll',()=>{if(!specTick){specTick=true;requestAnimationFrame(()=>{specTick=false;markTab()})}},{passive:true});
+specTabs.onclick=e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  const g=specList.querySelector('[data-group="'+b.dataset.tab+'"]');
+  if(g)specList.scrollTo({top:g.offsetTop,behavior:calm.matches?'auto':'smooth'});
+};
+specQuery.oninput=()=>{listSpecs();specList.scrollTop=0};
+specList.onclick=e=>{
+  const r=e.target.closest('[data-request]');
+  if(r){closeSpecs(true);request(K.byId(r.dataset.request),null,true)}
+};
+function openSpecs(from){
+  specQuery.value='';listSpecs();
+  specPicker.showModal();specList.scrollTop=0;markTab();
+  if(calm.matches||!specPicker.animate)return;
+  const a=from.getBoundingClientRect(),t=specPicker.getBoundingClientRect();
+  const x=(a.left+a.width/2-t.left-t.width/2)*.25, y=(a.top+a.height/2-t.top-t.height/2)*.25;
+  const ease='cubic-bezier(.2,.8,.2,1)';
+  specPicker.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.9)'},{opacity:1,transform:'none'}],{duration:420,easing:ease});
+  [...specList.querySelectorAll('.specRow')].slice(0,8).forEach((row,i)=>row.animate(
+    [{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,delay:80+i*32,easing:ease,fill:'backwards'}));
+}
+const closeSpecs=(now=false)=>now?specPicker.close():softClose(specPicker);
+$('#specOpen').onclick=e=>openSpecs(e.currentTarget);
+$('#specClose').onclick=()=>closeSpecs();
+softDialog(specPicker);
 const dlg=$('#detail');
-$('.close').onclick=()=>dlg.close();
-dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+$('.close').onclick=()=>softClose(dlg);
+softDialog(dlg);
 $('#results').onclick=e=>{
   const b=e.target.closest('[data-pid]');
   if(b&&!motion?.reverse){clearMotion();showProduct(K.byId(b.dataset.pid),b.dataset.sku);}
@@ -355,15 +427,15 @@ $('#skuAll').onclick=()=>{
   updateCount();
 };
 $('#skuClear').onclick=()=>{draft.clear();search.value='';listPacks()};
-$('#skuCancel').onclick=()=>picker.close();
-picker.onclick=e=>{if(e.target===picker)picker.close()};
+$('#skuCancel').onclick=()=>softClose(picker);
+softDialog(picker);
 $('#skuApply').onclick=()=>{
   for(const [key,m] of messages)if(m.cat===category&&m.sku&&!draft.has(m.sku))messages.delete(key);
   for(const {p,v} of packs)if(p.cat===category&&draft.has(v.sku)&&!messages.has(v.sku)){
     messages.set(v.sku,{line:describe(p,v),sku:v.sku,cat:p.cat});
   }
   $('#line-error').textContent='';$('#feedback').textContent='';
-  updateItems();picker.close();
+  updateItems();softClose(picker);
 };
 function request(p,v,specOnly=false){
   if(dlg.open)dlg.close();
@@ -447,7 +519,8 @@ if(wanted)showProduct(wanted);
       el.style.setProperty('--lag',((i%cols)*65)+'ms');
       observer.observe(el);
     });
-    document.querySelectorAll('.about-head,.journey article,#downloads h2,#downloads .resource,.write>div,.write form').forEach(el=>observer.observe(el));
+    document.querySelectorAll('.dl-card').forEach((el,i)=>el.style.setProperty('--lag',(i*90)+'ms'));
+    document.querySelectorAll('.about-head,.journey article,#downloads .dl-head,#downloads .dl-card,.write>div,.write form').forEach(el=>observer.observe(el));
   }
   const item=document.querySelector('#item');
   item.addEventListener('click',e=>{

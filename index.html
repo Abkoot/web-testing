@@ -80,14 +80,19 @@
 <section id="about"><div class="frame block">
 <div class="about-head"><h2>About <em>Koot</em></h2><p>Based in Dubai, we supply foodservice distributors, importers and wholesalers with frozen foods, sauces and pickles.</p></div>
 <div class="journey"><article><div class="sequence" aria-hidden="true"><img loading="lazy" alt="" src="assets/img/about/sourcing.webp"><img loading="lazy" alt="" src="assets/img/about/sourcing-fruits.webp"><img loading="lazy" alt="" src="assets/img/about/sourcing-seafood.webp"></div><h3><small>01</small>Sourcing</h3><p>We source potatoes, vegetables, fruit and seafood from Egypt, Belgium and India.</p></article><article><div class="sequence" aria-hidden="true"><img loading="lazy" alt="" src="assets/img/about/manufacturing.webp"><img loading="lazy" alt="" src="assets/img/about/manufacturing-fruits.webp"><img loading="lazy" alt="" src="assets/img/about/manufacturing-seafood.webp"></div><h3><small>02</small>Manufacturing</h3><p>Our suppliers cut, freeze and pack each product to Koot specifications.</p></article><article><div class="sequence" aria-hidden="true"><img loading="lazy" alt="" src="assets/img/about/transport-land.webp"><img loading="lazy" alt="" src="assets/img/about/transport-road.webp"><img loading="lazy" alt="" src="assets/img/about/transport-sea.webp"></div><h3><small>03</small>Supply chain</h3><p>We ship by road and sea, keeping frozen products at −18 °C or below.</p></article></div></div></section>
-<section class="frame block split" id="downloads">
-<h2>Downloads</h2><div>
-<a class="resource" href="assets/docs/Koot_Catalogue.pdf" target="_blank" rel="noopener"><small>PDF</small>Product catalogue<svg><use href="#out"/></svg></a>
-<a class="resource" href="assets/docs/Koot_Item_List.xlsx" download="Koot_Item_List.xlsx"><small>XLSX</small>Full item list<svg><use href="#down"/></svg></a>
-<details><summary class="resource"><small>PDF</small>Specification sheets<svg><use href="#plus"/></svg></summary>
-<div class="spec-row"><select id="spec" aria-label="Product specification"></select><a id="sheet" class="plain" rel="noopener"></a></div></details>
+<section class="frame block" id="downloads">
+<div class="dl-head"><h2>Downloads</h2><p>Everything your buying team needs: our full range, every item code and the technical sheet for each product.</p></div>
+<div class="dl-grid">
+<a class="dl-card" href="assets/docs/Koot_Catalogue.pdf" target="_blank" rel="noopener">
+<div class="dl-art"><img loading="lazy" alt="" src="assets/img/food/table-vegetables.webp"><span class="dl-badge">PDF</span></div>
+<div class="dl-text"><h3>Product catalogue</h3><p>Our complete range with photos, packs and origins.</p><span class="dl-go">Open catalogue <svg><use href="#out"/></svg></span></div></a>
+<a class="dl-card" href="assets/docs/Koot_Item_List.xlsx" download="Koot_Item_List.xlsx">
+<div class="dl-art dl-sheet" aria-hidden="true"><span class="dl-badge">XLSX</span><div class="dl-rows"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="dl-text"><h3>Full item list</h3><p>Every item code, pack and carton weight in one spreadsheet.</p><span class="dl-go">Download list <svg><use href="#down"/></svg></span></div></a>
+<button class="dl-card" type="button" id="specOpen" aria-haspopup="dialog">
+<div class="dl-art dl-stack" aria-hidden="true"><span class="dl-badge">PDF</span><img loading="lazy" alt="" src="assets/img/products/strawberries-printed-2-5-kg-600.webp"><img loading="lazy" alt="" src="assets/img/products/mixed-vegetables-3-way-2-5-kg-600.webp"><img loading="lazy" alt="" src="assets/img/products/french-fries-9-mm-printed-2-5-kg-600.webp"></div>
+<div class="dl-text"><h3>Specification sheets</h3><p>Choose a product to open its technical specification.</p><span class="dl-go">Browse sheets <svg><use href="#east"/></svg></span></div></button>
 </div>
-
 </section>
 <section id="contact" aria-labelledby="contact-title">
 <div class="frame write">
@@ -126,6 +131,12 @@
 <footer class="frame"><a class="brand" href="#top"><img src="assets/img/koot-logo@2x.png" alt="Koot home"></a><span>© 2026 Koot Expert General Trading LLC</span>
 <div>
 <a href="https://www.facebook.com/people/KootUAE/100092333833482/" target="_blank" rel="noopener">Facebook</a> <a href="https://www.instagram.com/koot.uae/" target="_blank" rel="noopener">Instagram</a> <a href="https://www.linkedin.com/company/koot-uae/" target="_blank" rel="noopener">LinkedIn</a> <a href="https://www.tiktok.com/@koot.uae" target="_blank" rel="noopener">TikTok</a></div></footer>
+<dialog id="specPicker" aria-labelledby="specTitle">
+<div class="specHead"><div><h2 id="specTitle">Specification sheets</h2><small id="specCount"></small></div><button type="button" id="specClose" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+<label class="query"><svg><use href="#loupe"/></svg><input id="specQuery" type="search" placeholder="Search products" aria-label="Search specification sheets"></label>
+<nav class="specTabs" id="specTabs" aria-label="Categories"></nav>
+<div id="specList" tabindex="-1"></div>
+</dialog>
 <dialog id="skuPicker" aria-labelledby="skuTitle">
 <div class="pickerHead"><div><h2 id="skuTitle"></h2><button type="button" id="skuAll">Select all</button></div><button type="button" id="skuCancel" aria-label="Cancel changes"><svg><use href="#cross"/></svg></button></div>
 <label class="query"><svg><use href="#loupe"/></svg><input id="skuQuery" type="search" placeholder="Search by product, grade, size or SKU" aria-label="Search within this category"></label>
