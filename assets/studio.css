@@ -830,3 +830,10 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .dl-docs .d1>i:last-of-type{width:60%;align-self:flex-start}
 .dl-docs .d1>em{height:auto;aspect-ratio:3.2}
 .dl-docs .d1{padding:clamp(10px,1.1vw,16px)}
+
+/* No green focus rings on buttons and links (they showed when a window opened
+   or after a tap). Form fields keep their own focus styling. */
+:is(button,a,summary,[role=button],[tabindex]):focus,
+:is(button,a,summary,[role=button],[tabindex]):focus-visible,
+#lines input:focus-visible+span{outline:none}
+#inventory .tile:focus-visible{outline:none}
