@@ -238,7 +238,7 @@ function listSpecs(){
     if(!hits.length)return '';
     return '<section class="specGroup" data-group="'+c.id+'"><h3>'+c.en+'<small>'+hits.length+'</small></h3>'+hits.map(({p,file,img})=>
       (file?'<a class="specRow" href="'+asset(file)+'" target="_blank" rel="noopener">':'<button type="button" class="specRow" data-request="'+p.id+'">')+
-      '<span class="specThumb">'+(img?'<img src="'+img+'" alt="" loading="lazy">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/></svg>')+'</span>'+
+      '<span class="specThumb">'+(img?'<img src="'+img+'" alt="" loading="lazy" decoding="async">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6"/></svg>')+'</span>'+
       '<span class="specName"><strong>'+p.en+'</strong><small>'+(file?'PDF specification':'Available on request')+'</small></span>'+
       '<span class="specAct">'+(file?'Open '+icon('out'):'Request '+icon('east'))+'</span>'+(file?'</a>':'</button>')).join('')+'</section>';
   }).join('')||'<p class="specNone">No products match. Try another name.</p>';
@@ -246,14 +246,14 @@ function listSpecs(){
   $$('#specTabs button').forEach(b=>b.disabled=!specList.querySelector('[data-group="'+b.dataset.tab+'"]'));
   markTab();
 }
-function markTab(){
+function markTab(instant=false){
   const top=specList.getBoundingClientRect().top+8;
   let active=null;
   for(const g of specList.querySelectorAll('.specGroup'))if(g.getBoundingClientRect().top<=top+24)active=g.dataset.group;
   active=active||specList.querySelector('.specGroup')?.dataset.group;
   $$('#specTabs button').forEach(b=>{
     const on=b.dataset.tab===active;
-    if(on&&b.getAttribute('aria-current')!=='true')b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+    if(on&&b.getAttribute('aria-current')!=='true'){if(instant)specTabs.scrollLeft=0;else specTabs.scrollTo({left:b.offsetLeft-specTabs.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}
     b.setAttribute('aria-current',on);
   });
 }
@@ -269,16 +269,25 @@ specList.onclick=e=>{
   const r=e.target.closest('[data-request]');
   if(r){closeSpecs(true);request(K.byId(r.dataset.request),null,true)}
 };
+// Build the list once, ahead of time, and decode its thumbnails before the
+// window is opened, so opening it is only a cheap transform/opacity animation.
+listSpecs();
+let specWarm=false;
+function warmSpecs(){
+  if(specWarm)return;specWarm=true;
+  for(const im of specList.querySelectorAll('img')){im.loading='eager';im.decode?.().catch(()=>{})}
+}
+(window.requestIdleCallback||(f=>setTimeout(f,1500)))(warmSpecs);
+for(const ev of ['pointerenter','focus','touchstart'])$('#specOpen').addEventListener(ev,warmSpecs,{passive:true});
 function openSpecs(from){
-  specQuery.value='';listSpecs();
-  specPicker.showModal();specList.scrollTop=0;markTab();
+  warmSpecs();
+  if(specQuery.value){specQuery.value='';listSpecs()}
+  specPicker.showModal();specList.scrollTop=0;markTab(true);
   if(calm.matches||!specPicker.animate)return;
-  const a=from.getBoundingClientRect(),t=specPicker.getBoundingClientRect();
-  const x=(a.left+a.width/2-t.left-t.width/2)*.25, y=(a.top+a.height/2-t.top-t.height/2)*.25;
   const ease='cubic-bezier(.2,.8,.2,1)';
-  specPicker.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.9)'},{opacity:1,transform:'none'}],{duration:420,easing:ease});
-  [...specList.querySelectorAll('.specRow')].slice(0,8).forEach((row,i)=>row.animate(
-    [{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:340,delay:80+i*32,easing:ease,fill:'backwards'}));
+  specPicker.animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],{duration:320,easing:ease});
+  [...specList.querySelectorAll('.specRow')].slice(0,6).forEach((row,i)=>row.animate(
+    [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,delay:60+i*28,easing:ease,fill:'backwards'}));
 }
 const closeSpecs=(now=false)=>now?specPicker.close():softClose(specPicker);
 $('#specOpen').onclick=e=>openSpecs(e.currentTarget);
