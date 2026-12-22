@@ -846,3 +846,59 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .skuRow:hover,.skuRow:has(:checked){border-color:transparent}
 .skuRow:hover{background:#faf7ef}
 #lines button:hover,#lines span:hover,.variants button:hover,.specTabs button:hover{border-color:var(--hair)}
+
+/* Review polish, Dec 2026 */
+.nb{white-space:nowrap}
+.tile strong .nb{font:inherit;color:inherit}
+.brand img{width:clamp(112px,8.8vw,144px)}
+/* The film's outermost pixels stay under the cream, so no hairline shows while it plays. */
+.film video{clip-path:inset(2px 0 2px 2px)}
+.hero .kicker{width:auto;margin:0 0 clamp(14px,1.3vw,24px);font-size:clamp(14px,1.05vw,18px);font-weight:600;letter-spacing:0;color:var(--green)}
+.catalogue svg{width:16px}
+.catalogue:hover svg{animation:none;transform:translate(2px,-2px)}
+/* Pack photos have a 253-white background: lift it to pure white. */
+.pack img,.picture img,.skuRow img,.specThumb img{filter:brightness(1.016)}
+/* Packs and key facts */
+.intro-band{position:relative;margin-top:-2px;background:var(--soft);padding-block:clamp(28px,2.8vw,52px) clamp(22px,2vw,36px)}
+#shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,2.4vw,44px);align-items:end}
+#shelf button{display:block;border-radius:12px;transition:transform .4s var(--ease)}
+#shelf img{width:100%;height:clamp(150px,15vw,270px);object-fit:contain;object-position:center bottom;mix-blend-mode:multiply}
+#shelf button:is(:hover,:focus-visible){transform:translateY(-6px)}
+.glance{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:16px 32px;margin:clamp(20px,2vw,36px) 0 0;padding-top:clamp(18px,1.6vw,28px);border-top:1px solid var(--line)}
+.glance div{display:block;border:0;padding:0}
+.glance dt{font-size:14px;color:var(--muted)}
+.glance dd{text-align:left;font:600 clamp(18px,1.45vw,25px)/1.3 var(--display);letter-spacing:-.025em;color:var(--green-deep)}
+/* What happens next */
+.next{margin-top:30px;color:var(--cream)}
+.next h3{margin:0 0 10px;font:600 16px/1.4 var(--body)}
+.next ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.5;max-width:38ch}
+.next li::marker{color:var(--orange);font-weight:600}
+.finish{align-items:center;justify-content:space-between;gap:16px 24px}
+.finish p{font-size:13px;color:var(--muted);max-width:34ch}
+#share{font-size:14px}
+#item .detail-actions{column-gap:26px}
+/* Footer */
+footer{display:block;padding:0;background:var(--green-deep);color:var(--cream);font-size:15px}
+footer .foot{width:auto;margin-inline:var(--edge);display:grid;grid-template-columns:1.7fr 1fr 1.2fr 1fr;gap:36px 5vw;align-items:start;padding-block:clamp(40px,4vw,72px) 28px}
+footer .foot>div,footer nav{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin:0;width:auto}
+footer h3{margin:0 0 4px;font:600 15px/1.4 var(--body);color:var(--cream)}
+footer :is(nav,div) :is(a,span),.foot-brand p{color:#f8f3e7cc}
+footer a:hover{color:var(--cream)}
+.foot-brand p{max-width:34ch;line-height:1.55}
+.foot-brand .brand{background:var(--cream);border-radius:12px;padding:10px 14px}
+footer small{grid-column:1/-1;padding-top:22px;border-top:1px solid #f8f3e726;font-size:13px;color:#f8f3e7b3}
+@media(max-width:890px){
+ footer .foot{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .foot-brand{grid-column:1/-1}
+ .glance{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .brand img{width:104px}
+ .film video{clip-path:inset(0 0 2px)}
+ .hero .kicker{font-size:14px;margin:0 0 10px}
+ .hero .frame{margin-top:0}
+ #shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
+ #shelf img{height:33vw}
+}
+@media(max-width:600px){.finish{display:grid}.finish p{max-width:none}}
+@media(max-width:380px){.brand img{width:92px}}
