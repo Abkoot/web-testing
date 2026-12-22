@@ -5,8 +5,6 @@ const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const asset=window.localAsset || (url=>url);
 const photo=(p,w=600)=>asset(K.src(p.image,w));
 const categories=K.cats, products=K.list;
-// Keep sizes ("7 × 7 mm") and hyphenated words ("Tail-On") on one line.
-const nice=s=>s.replace(/(\d+) × (\d+) mm/g,'$1\u00a0×\u00a0$2\u00a0mm').replace(/[A-Za-z0-9]+-[A-Za-z]+/g,'<span class="nb">$&</span>');
 // Fade a dialog (and its backdrop) out instead of letting it vanish.
 function softClose(d){
   if(!d.open||d.dataset.closing)return;
@@ -29,14 +27,6 @@ gallery.innerHTML=categories.map(c=>{
     .map(n=>n<1?n*1000+' g':n+' kg').join(' / ');
   return '<button data-cat="'+c.id+'"><img src="'+asset('assets/img/food/'+food[c.id]+'.webp')+'" alt=""><span class="caption"><b>'+c.en+'</b><small>'+ps.length+' products<span class="sizes"> · '+sizes+'</span></small><i>'+icon('east')+'</i></span></button>';
 }).join('');
-// One real pack per category, straight under the hero.
-$('#productTotal').textContent=products.length;
-const shelf=[['fries-9','KOO101'],['broccoli','KOO1018'],['strawberries','KOO105'],['shrimp-tail-on','KOO1042'],['ketchup','KOO1049'],['dill-pickles','KOO1053']];
-$('#shelf').innerHTML=shelf.map(([id,sku])=>{
-  const p=K.byId(id),v=p.variants.find(x=>x.sku===sku);
-  return '<button type="button" data-shelf="'+id+'" data-sku="'+sku+'" aria-label="View '+p.en+'"><img src="'+asset(v.image.replace('/products/','/products/cut/')+'-600.webp')+'" alt=""></button>';
-}).join('');
-$('#shelf').onclick=e=>{const b=e.target.closest('[data-shelf]');if(b)showProduct(K.byId(b.dataset.shelf),b.dataset.sku)};
 const film=$('#intro');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 film.addEventListener('error',()=>{film.style.visibility='hidden';$('.film').style.background='center / cover no-repeat url("'+film.poster+'")'});
@@ -204,7 +194,7 @@ function render(){
   $('#results').innerHTML=found.slice(0,limit).map((p,index)=>{
     const vs=p.variants.filter(v=>matches(p,v)), v=vs[0];
     const packs=[...new Set(vs.map(t=>t.pack))].join('  ·  ');
-    return '<button class="tile" data-pid="'+p.id+'" data-sku="'+v.sku+'"><div class="pack"><img decoding="async" loading="'+(index<4?'eager':'lazy')+'" src="'+photo(v)+'" alt=""><b>'+icon('plus')+'</b></div><small>'+p.origin.join(', ')+'</small><strong>'+nice(p.en)+'</strong><span>'+packs+'</span></button>';
+    return '<button class="tile" data-pid="'+p.id+'" data-sku="'+v.sku+'"><div class="pack"><img decoding="async" loading="'+(index<4?'eager':'lazy')+'" src="'+photo(v)+'" alt=""><b>'+icon('plus')+'</b></div><small>'+p.origin.join(', ')+'</small><strong>'+p.en+'</strong><span>'+packs+'</span></button>';
   }).join('')||'<div class="none">No products match these filters. Try a different size or product name.</div>';
   $('#more').hidden=found.length<=limit;
 }
@@ -313,17 +303,16 @@ $('#results').onclick=e=>{
 function showProduct(p,sku){
   const file=K.spec(p),sheet=K.sheet[p.id];
   const multi=p.variants.length>1;
-  let selected=$('[name=container]').value;
-  if(!['20','40'].includes(selected))selected='20';
+  let selected=$('[name=container]').value||'20';
   const valid=n=>Number.isSafeInteger(n)&&n>0;
   let loads=Number($('[name=loads]').value);
   if(!valid(loads))loads=1;
   const packLabel=v=>v.label?v.label.split(' · ')[0]:v.pack;
   $('#item').innerHTML='<div class="visual"><div class="picture"><img alt="'+p.en+'"></div><a class="photo-link" id="packphoto" target="_blank" rel="noopener">View pack photo '+icon('out')+'</a></div>'+
-    '<div class="facts"><p class="eyeline">'+K.cat(p.cat).en+'</p><h2 id="detailName">'+nice(p.en)+'</h2>'+
+    '<div class="facts"><p class="eyeline">'+K.cat(p.cat).en+'</p><h2 id="detailName">'+p.en+'</h2>'+
     '<div class="keyfacts"></div>'+
     (multi?'<div class="varhead"><strong>'+(p.variants[0].label?(p.variants[0].label.startsWith('Grade')?'Grade':'Size'):'Carton pack')+'</strong><small id="itemcode"></small></div><div class="variants">'+p.variants.map(v=>'<button>'+packLabel(v)+'</button>').join('')+'</div>':'<small id="itemcode"></small>')+
-    '<dl></dl><div id="shipping"></div><div class="detail-actions"><button class="pill" id="ask">Enquire about this product '+icon('east')+'</button><a class="plain" id="specfile">Specification '+icon('out')+'</a><button type="button" class="plain" id="share">Copy link</button></div></div>';
+    '<dl></dl><div id="shipping"></div><div class="detail-actions"><button class="pill" id="ask">Enquire about this product '+icon('east')+'</button><a class="plain" id="specfile">Specification '+icon('out')+'</a></div></div>';
   const glyphs=['<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/>','<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'];
   const view=v=>{
     $('#itemcode').textContent=v.sku;
@@ -331,7 +320,7 @@ function showProduct(p,sku){
     $('.keyfacts').innerHTML=[['Origin',v.origin],['Storage',cold?'−18 °C or below':v.storage],['Shelf life',K.shelf(p)]].map(([label,value],i)=>'<div><svg viewBox="0 0 24 24" aria-hidden="true">'+(i===1&&!cold?'<path d="M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>':glyphs[i])+'</svg><small>'+label+'</small><strong>'+value+'</strong></div>').join('');
     $$('.variants button').forEach((b,i)=>b.setAttribute('aria-pressed',p.variants[i]===v));
     $('.picture img').src=photo(v,1200);$('#packphoto').href=photo(v,1200);
-    const rows=[multi&&!p.variants[0].label?[]:['Carton pack',v.pack],['Packaging',v.packaging],['Weight · net / gross',v.net_carton_kg+' / '+v.gross_carton_kg+' kg'],['Ingredients',sheet?.ing?.en]];
+    const rows=[['Carton pack',v.pack],['Packaging',v.packaging],['Weight · net / gross',v.net_carton_kg+' / '+v.gross_carton_kg+' kg'],['Ingredients',sheet?.ing?.en]];
     $('.facts dl').innerHTML=rows.filter(r=>r[1]).map(([k,val])=>'<div><dt>'+k+'</dt><dd>'+val+'</dd></div>').join('');
     const l=$('#specfile');
     if(file){l.href=asset(file);l.target='_blank';l.rel='noopener'}
@@ -364,29 +353,15 @@ function showProduct(p,sku){
     $('#ask').onclick=()=>{
       update();
       if(!valid(Number(input.value))){input.focus();return}
-      $('[name=container]').value=selected;syncLoads();
+      $('[name=container]').value=selected;
       $('[name=loads]').value=String(loads);
       request(p,v);
     };
   };
   $$('.variants button').forEach((b,i)=>b.onclick=()=>view(p.variants[i]));
   view(p.variants.find(v=>v.sku===sku)||p.variants[0]);
-  const link=v=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('product',p.id);if(multi)u.searchParams.set('sku',v.sku);return u};
-  const mark=()=>history.replaceState(null,'',link(p.variants.find(v=>v.sku===$('#itemcode').textContent)));
-  $$('.variants button').forEach(b=>b.addEventListener('click',mark));
-  mark();
-  $('#share').onclick=async()=>{
-    const b=$('#share');
-    try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied'}
-    catch{b.textContent='Copy it from the address bar'}
-    setTimeout(()=>{b.textContent='Copy link'},2500);
-  };
   dlg.showModal();dlg.scrollTop=0;
 }
-// Closing a product takes its address out of the address bar again.
-dlg.addEventListener('close',()=>{
-  const u=new URL(location.href);u.searchParams.delete('product');u.searchParams.delete('sku');history.replaceState(null,'',u);
-});
 const form=$('#enquiry'), messages=new Map();
 const picker=$('#skuPicker'), rows=$('#skuRows'), search=$('#skuQuery');
 const packs=products.flatMap(p=>p.variants.map(v=>({p,v})));
@@ -481,13 +456,6 @@ function request(p,v,specOnly=false){
   messages.set(key,{line,sku:v?.sku,cat:p.cat,spec});
   updateItems();$('#contact').scrollIntoView();
 }
-// "Not sure yet" needs no number of loads.
-function syncLoads(){
-  const unsure=$('[name=container]').value==='unsure';
-  $('#loadsField').hidden=unsure;$('[name=loads]').disabled=unsure;
-}
-$('[name=container]').addEventListener('change',syncLoads);
-form.addEventListener('reset',()=>setTimeout(syncLoads));
 form.addEventListener('input',()=>{if($('#feedback').dataset.state==='sent')$('#feedback').textContent=''});
 form.onsubmit=async e=>{
   e.preventDefault();
@@ -500,11 +468,11 @@ form.onsubmit=async e=>{
     $('#lines button').focus();return
   }
   $('#line-error').textContent='';
-  const n=Number(data.loads), unsure=data.container==='unsure';
-  if(!unsure&&(!['20','40'].includes(data.container)||!Number.isSafeInteger(n)||n<1)){
+  const n=Number(data.loads);
+  if(!['20','40'].includes(data.container)||!Number.isSafeInteger(n)||n<1){
     feedback.textContent='Select 20 ft or 40 ft and enter a whole number of containers.';return;
   }
-  data.volume=unsure?'Not sure yet':n+' × '+data.container+' ft full container'+(n===1?'':'s');
+  data.volume=n+' × '+data.container+' ft full container'+(n===1?'':'s');
   const ref='ENQ-'+Date.now().toString(36).toUpperCase();
   btn.disabled=true;feedback.dataset.state='sending';feedback.textContent='Sending…';
   try{
@@ -514,8 +482,8 @@ form.onsubmit=async e=>{
     feedback.dataset.state='error';feedback.textContent='We couldn’t confirm delivery. Please contact sales@koot.ae and quote '+ref+'. Your details are still here.';
   }finally{btn.disabled=false}
 };
-const asked=new URLSearchParams(location.search), wanted=K.byId(asked.get('product'));
-if(wanted)showProduct(wanted,asked.get('sku'));
+const wanted=K.byId(new URLSearchParams(location.search).get('product'));
+if(wanted)showProduct(wanted);
 })(window.KOOT);
 
 // Motion is an enhancement. Content remains visible without these observers.
