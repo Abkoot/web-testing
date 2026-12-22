@@ -846,3 +846,9 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 .skuRow:hover,.skuRow:has(:checked){border-color:transparent}
 .skuRow:hover{background:#faf7ef}
 #lines button:hover,#lines span:hover,.variants button:hover,.specTabs button:hover{border-color:var(--hair)}
+
+/* The film fades out at its cream edge, so no hairline shows while it plays. */
+.film video{clip-path:inset(1px 0 2px);-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 12%);mask-image:linear-gradient(90deg,transparent 1%,#000 12%)}
+@media(max-width:720px){.film video{-webkit-mask-image:linear-gradient(0deg,transparent 1%,#000 12%);mask-image:linear-gradient(0deg,transparent 1%,#000 12%)}}
+/* Pack photos have an off-white background: lift it to pure white. */
+.pack img,.picture img,.skuRow img,.specThumb img{filter:brightness(1.016)}
