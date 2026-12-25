@@ -852,3 +852,6 @@ dialog.closing::backdrop{opacity:0;transition:opacity .19s}
 @media(max-width:720px){.film video{-webkit-mask-image:linear-gradient(0deg,transparent 1%,#000 12%);mask-image:linear-gradient(0deg,transparent 1%,#000 12%)}}
 /* Pack photos have an off-white background: lift it to pure white. */
 .pack img,.picture img,.skuRow img,.specThumb img{filter:brightness(1.016)}
+/* Shorter cream fade on desktop, so the French fries pack in the last shot stays clear. */
+@media(min-width:1101px){.hero{min-height:min(42vw,815px)}.film:after{background:linear-gradient(90deg,var(--cream) 0%,rgba(248,243,231,.91) 4%,rgba(248,243,231,0) 19%)}}
+@media(min-width:1500px){.hero p{width:min(28.5vw,560px)}}
